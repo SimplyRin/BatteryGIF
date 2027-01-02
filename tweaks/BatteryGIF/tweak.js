@@ -15,7 +15,7 @@ const SIDE = 23;                                        // the longer side of th
 const MAX_BYTES = 30 * 1024 * 1024;
 
 let win, wrapper, bar, battery, anchor, hold = [];
-let image, size = [1, 1], margin = 0;                   // the GIF on screen
+let image, moves = false, size = [1, 1], margin = 0;    // the picture on screen; moves: it is an animated one
 let wanted = "", loading = 0, failures = 0;
 
 // ---- the status bar ----
@@ -116,18 +116,20 @@ function read(url, done) {
   };
   after(0.2, wait);
 }
-function documents() {                                  // the folder of this app that the Files app shows
-  return __send("~/Documents", "stringByExpandingTildeInPath", []);
+function documents() {                                  // the folder of jinsb that the Files app shows
+  // A script that lives in SpringBoard is told by jinsb where it is; one that jinsb runs asks for it there.
+  return pref("_documents") || (typeof __send === "function" ? __send("~/Documents", "stringByExpandingTildeInPath", []) : null);
 }
 function fileURL(name) {
   const folder = documents();
+  if (!folder) { log("this jinsb does not tell where its folder is: My file needs a newer one, or \"Stay without jinsb\" switched off"); return null; }
   if (!name) {
     const all = cls("NSFileManager").defaultManager().call("contentsOfDirectoryAtPath:error:", folder, null) || [];
     name = all.filter(n => /\.gif$/i.test(n) && !n.startsWith(".")).sort()[0];
     if (!name) { log("no GIF in the folder of this app"); return null; }
   }
   if (name.includes("/")) { log("the name of a file, without a folder:", name); return null; }
-  if (!/\.gif$/i.test(name)) name += ".gif";
+  if (!cls("NSFileManager").defaultManager().fileExistsAtPath_(folder + "/" + name)) name += ".gif";
   return remoteURLClass().fileURLWithPath_(folder + "/" + name);
 }
 function remoteURLClass() { return cls("NSBundle").mainBundle().bundleURL().call("class"); }
@@ -147,17 +149,22 @@ function show(data, from) {
   if (bytes > MAX_BYTES) { log("too large:", bytes, "bytes"); return true; }
   for (const f of ["PhotosFormats", "PhotosPlayer"]) cls("NSBundle").bundleWithPath_("/System/Library/PrivateFrameworks/" + f + ".framework").load();
   const Picture = cls("PFAnimatedImage"), Player = cls("ISAnimatedImageView");
-  if (!Picture || !Player) { log("this iOS has no player for GIFs"); return true; }
-  const picture = Picture.alloc().initWithData_(data);
-  const px = picture && picture.frameCount() ? picture.pixelSize() : [0, 0];
-  if (!(px[0] > 0 && px[1] > 0)) { log("not a picture:", from.key); return true; }
-  const view = Player.alloc().initWithAnimatedImage_(picture);
+  const picture = Picture && Player ? Picture.alloc().initWithData_(data) : null, frames = picture ? Number(picture.frameCount()) : 0;
+  let view, px;
+  if (frames > 1) { px = picture.pixelSize(); view = Player.alloc().initWithAnimatedImage_(picture); }
+  else {                                                // a photo, or any other picture that stands still
+    const still = cls("UIImage").imageWithData_(data);
+    px = still ? still.size() : [0, 0];
+    if (!(px[0] > 0 && px[1] > 0)) { log("not a picture:", from.key); return true; }
+    const k = Math.min(1, 4 * SIDE / Math.max(px[0], px[1]));      // SpringBoard keeps a small copy, not all of a photo
+    view = cls("UIImageView").alloc().initWithImage_(k < 1 ? still.imageByPreparingThumbnailOfSize_([Math.max(1, px[0] * k), Math.max(1, px[1] * k)]) || still : still);
+  }
   if (image) image.removeFromSuperview();
-  image = view; size = px; margin = from.margin;
+  image = view; moves = frames > 1; size = px; margin = from.margin;
   place();
   anchor.addSubview_(view);
-  view.setPlaying_(true);
-  log("on the battery:", from.key, px.join("x"), picture.frameCount() + " frames,", bytes, "bytes");
+  if (moves) view.setPlaying_(true);
+  log("on the battery:", from.key, px.join("x"), Math.max(frames, 1) + " frames,", bytes, "bytes");
   return true;
 }
 function load() {                                       // the GIF of the settings; the old one stays until the new one is there
@@ -189,6 +196,6 @@ onPrefs(() => {
 onSwitch(on => {
   if (!win) return;
   win.setHidden_(!on);
-  if (image) image.setPlaying_(on);
+  if (image && moves) image.setPlaying_(on);
   if (on) { if (!anchor) begin(10); else if (source().key !== wanted || !image) load(); else place(); }
 });

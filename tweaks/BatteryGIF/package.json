@@ -5,14 +5,14 @@
   "author": "SimplyRin",
   "section": "Status bar",
   "only": "bar",
-  "description": "An animated GIF on the battery icon, moves with it beside the Dynamic Island. Choose one of the list, a web address or a file of your own. AGPL-3.0, based on Terminus (GPL-3.0). Source: https://github.com/SimplyRin/BatteryGIF",
+  "description": "An animated GIF on the battery icon, moves with it beside the Dynamic Island. Choose one of the list, a web address or a picture of your own. AGPL-3.0, based on Terminus (GPL-3.0). Source: https://github.com/SimplyRin/BatteryGIF",
   "prefs": [
     { "key": "gif", "title": "GIF", "kind": "choice", "default": "Squircle 1", "options": ["Squircle 1", "Web address", "My file"] },
     { "key": "url", "title": "Web address", "kind": "text", "default": "" },
-    { "key": "file", "title": "My file", "kind": "text", "default": "", "pick": "com.compuserve.gif", "with": { "gif": "My file" } },
+    { "key": "file", "title": "My file", "kind": "text", "default": "", "pick": "public.image", "with": { "gif": "My file" } },
     { "key": "offsetX", "title": "Move sideways (pt)", "kind": "slider", "default": 0, "min": -30, "max": 30, "step": 0.5 },
     { "key": "offsetY", "title": "Move up or down (pt)", "kind": "slider", "default": 0, "min": -30, "max": 30, "step": 0.5 },
-    { "kind": "note", "title": "Web address: https, up to 30 MB. My file: choose a GIF from Photos or Files. If there is a text field instead of a button, put the GIF into the folder of jinsb in the Files app and write its name here; without a name the first GIF there is used. Switch the BatteryGIF that is built into the app off." },
+    { "kind": "note", "title": "Web address: https, up to 30 MB. My file: choose a GIF or any other picture from Photos or Files. If there is a text field instead of a button, put the picture into the folder of jinsb in the Files app and write its name here; without a name the first GIF there is used. Switch the BatteryGIF that is built into the app off." },
     { "kind": "note", "title": "License: AGPL-3.0. Based on Terminus (GPL-3.0), https://github.com/Revealer-team/Terminus. Source code: https://github.com/SimplyRin/BatteryGIF" }
   ]
 }
