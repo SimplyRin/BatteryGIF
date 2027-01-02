@@ -21,6 +21,8 @@ iPhone のステータスバーのバッテリーアイコンの上で GIF を�
 
 位置は `Move far sideways` と `Move far up or down` で大まかに (10 pt 刻み)、`Move sideways` と `Move up or down` で細かく (0.5 pt 刻み) 動かせます。2つの値は足し合わされます。
 
+`Hide with the status bar` がオンのときは、全画面のアプリなどでステータスバーが隠れると一緒に隠れます (標準はオン)。
+
 ## 配布用フォルダの作り方
 
 jinsb の `tools/make_source.py` を使います。出力された `public` を Web サーバーに置き、一覧の GIF を `public/gifs/` に入れます。

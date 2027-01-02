@@ -5,8 +5,8 @@
 //
 // BatteryGIF - an animated GIF that stands on the battery icon. The same design as the tweak of that name in the app
 // (tweak_sources/BatteryGIF): a second, transparent status bar from SpringBoard's own pool, which SpringBoard moves
-// with the Dynamic Island like the visible one, and the GIF held on its battery with constraints. No hook, no polling
-// while the island moves.
+// with the Dynamic Island like the visible one, and the GIF held on its battery with constraints. No polling while the
+// island moves; the hooks are on status bars alone and only tell that one of them was shown or hidden.
 const LIST = {                                          // margin: the transparent part under the picture (of its height)
   "Squircle 1": { url: "https://repo.rin.pink/jinsb/gifs/revealer_squircle.gif", margin: 4 / 498 },
 };
@@ -14,7 +14,7 @@ const TAG = 0x52434F56;                                 // also of the built-in 
 const SIDE = 23, LARGEST = 150;                         // the longer side of the picture: without a setting, and at most
 const MAX_BYTES = 30 * 1024 * 1024;
 
-let win, wrapper, bar, battery, anchor, hold = [];
+let win, manager, wrapper, bar, battery, anchor, hold = [];
 let image, moves = false, size = [1, 1], margin = 0;    // the picture on screen; moves: it is an animated one
 let wanted = "", loading = 0, failures = 0;
 
@@ -44,7 +44,8 @@ function removeOld() {
 function makeBar() {
   const scene = poolScene();
   if (!scene) { log("no scene has a pool of status bars"); return false; }
-  wrapper = scene.statusBarManager().reusePool().call("getReusableStatusBarWithReason:", "BatteryGIF");
+  manager = scene.statusBarManager();
+  wrapper = manager.reusePool().call("getReusableStatusBarWithReason:", "BatteryGIF");
   bar = wrapper && wrapper.statusBar();
   if (!bar || !bar.respondsToSelector_("setAlpha:forPartWithIdentifier:")) { log("the status bar is not as expected"); return false; }
   hideIcons();
@@ -99,6 +100,49 @@ function place() {
   const number = key => Number(pref(key)) || 0;         // the far sliders cross the screen, the others are for the last points
   const scale = (number("size") || SIDE) / Math.max(size[0], size[1]), w = size[0] * scale, h = size[1] * scale;
   image.setFrame_([-w / 2 + number("farX") + number("offsetX"), h * (margin - 1) + number("farY") + number("offsetY"), w, h]);
+}
+
+// ---- hidden with the status bar ----
+// The home and lock screen have one status bar, and every app on screen has one of its own, from the same pool. An app
+// that hides the status bar has its own one hidden, and the other one is transparent meanwhile.
+let covered = false, looking = false, guarding = false;
+function seen(one) {
+  if (!one || one.isHidden() || one.alpha() < 0.01) return false;
+  const w = one.window();
+  return !!w && !w.isHidden() && w.alpha() > 0.01;
+}
+const address = object => (String(object.description()).match(/0x[0-9a-f]+/) || [""])[0];
+function barShown() {
+  if (seen(manager.statusBar())) return true;
+  const ours = address(wrapper);
+  return (manager.reusePool().valueForKey_("statusBars").allObjects() || []).some(c => {
+    const one = c.statusBar();
+    return one && address(one) !== ours && seen(one);
+  });
+}
+const follows = () => ![false, 0, "false", "0"].includes(pref("follow"));      // on without a value, too
+function cover(hide) {
+  if (!anchor || covered === hide) return;
+  covered = hide;
+  anchor.setHidden_(hide);
+  if (image && moves) image.setPlaying_(!hide);
+}
+function look() {                                       // soon, and once for many changes; a hidden one is looked at twice, as one app takes over from another
+  if (looking || !anchor || !guarding) return;
+  looking = true;
+  after(0.05, () => {
+    if (!follows() || barShown()) { looking = false; cover(false); return; }
+    after(0.25, () => { looking = false; cover(follows() && !barShown()); });
+  });
+}
+function guard() {
+  if (guarding) return;
+  // All of this is private: where it is not as on iOS 27 the picture simply stays.
+  const pool = manager.reusePool();
+  if (!manager.respondsToSelector_("statusBar") || !pool.respondsToSelector_("_ivarDescription") || !String(pool.call("_ivarDescription")).includes("_statusBars (")) { log("cannot tell when the status bar is hidden"); return; }
+  guarding = true;
+  for (const [name, n] of [["setHidden:", 1], ["setAlpha:", 1], ["didMoveToSuperview", 0]])
+    hook("UIStatusBar_Base", name, (self, orig, ...args) => { const r = orig(...args.slice(0, n)); look(); return r; });
 }
 
 // ---- the GIF ----
@@ -164,7 +208,7 @@ function show(data, from) {
   image = view; moves = frames > 1; size = px; margin = from.margin;
   place();
   anchor.addSubview_(view);
-  if (moves) view.setPlaying_(true);
+  if (moves && !covered) view.setPlaying_(true);
   log("on the battery:", from.key, px.join("x"), Math.max(frames, 1) + " frames,", bytes, "bytes");
   return true;
 }
@@ -183,7 +227,7 @@ function load() {                                       // the GIF of the settin
 // ---- start ----
 function begin(tries) {
   after(1, () => {
-    if (makeAnchor()) { load(); every(5, check); return; }
+    if (makeAnchor()) { load(); guard(); look(); every(5, () => { check(); look(); }); return; }
     if (tries > 1) begin(tries - 1);
     else { log("the status bar shows no battery"); removeOld(); }
   });
@@ -192,11 +236,12 @@ after(2, () => { removeOld(); if (makeBar()) begin(10); });
 
 onPrefs(() => {
   if (!anchor) return;
+  look();
   if (source().key !== wanted) { failures = 0; load(); } else place();
 });
 onSwitch(on => {
   if (!win) return;
   win.setHidden_(!on);
-  if (image && moves) image.setPlaying_(on);
+  if (image && moves) image.setPlaying_(on && !covered);
   if (on) { if (!anchor) begin(10); else if (source().key !== wanted || !image) load(); else place(); }
 });

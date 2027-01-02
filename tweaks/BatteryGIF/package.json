@@ -1,7 +1,7 @@
 {
   "id": "pink.rin.batterygif",
   "name": "BatteryGIF",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "author": "SimplyRin",
   "section": "Status bar",
   "only": "bar",
@@ -15,6 +15,7 @@
     { "key": "farY", "title": "Move far up or down (pt)", "kind": "slider", "default": 0, "min": -900, "max": 900, "step": 10 },
     { "key": "offsetX", "title": "Move sideways (pt)", "kind": "slider", "default": 0, "min": -30, "max": 30, "step": 0.5 },
     { "key": "offsetY", "title": "Move up or down (pt)", "kind": "slider", "default": 0, "min": -30, "max": 30, "step": 0.5 },
+    { "key": "follow", "title": "Hide with the status bar", "kind": "switch", "default": true },
     { "kind": "note", "title": "The far sliders move in steps of 10, the other two add the last points to that. Web address: https, up to 30 MB. My file: choose a GIF or any other picture from Photos or Files. If there is a text field instead of a button, put the picture into the folder of jinsb in the Files app and write its name here; without a name the first GIF there is used. Switch the BatteryGIF that is built into the app off." },
     { "kind": "note", "title": "License: AGPL-3.0. Based on Terminus (GPL-3.0), https://github.com/Revealer-team/Terminus. Source code: https://github.com/SimplyRin/BatteryGIF" }
   ]
