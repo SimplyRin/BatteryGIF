@@ -23,6 +23,12 @@ iPhone のステータスバーのバッテリーアイコンの上で GIF を�
 
 `Hide with the status bar` がオンのときは、全画面のアプリなどでステータスバーが隠れると一緒に隠れます (標準はオン)。
 
+## NetHUD Plus
+
+同じソース (`https://repo.rin.pink/jinsb`) で配布している、もう一つの tweak です。jinsb 内蔵の NetHUD (通信速度を画面上端に1行で表示) を元に、`Hide with the status bar` を追加しました。オンのときは、全画面のアプリなどでステータスバーが隠れると一緒に隠れます (標準はオン)。
+
+内蔵の NetHUD はオフにしてください。両方オンだと2行表示されます。iPhone Duo には対応していません。
+
 ## 配布用フォルダの作り方
 
 jinsb の `tools/make_source.py` を使います。出力された `public` を Web サーバーに置き、一覧の GIF を `public/gifs/` に入れます。
