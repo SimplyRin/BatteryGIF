@@ -1,7 +1,7 @@
 {
   "id": "pink.rin.batterygif",
   "name": "BatteryGIF",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "SimplyRin",
   "section": "Status bar",
   "only": "bar",
