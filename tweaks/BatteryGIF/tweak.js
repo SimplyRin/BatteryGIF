@@ -11,7 +11,7 @@ const LIST = {                                          // margin: the transpare
   "Squircle 1": { url: "https://repo.rin.pink/jinsb/gifs/revealer_squircle.gif", margin: 4 / 498 },
 };
 const TAG = 0x52434F56;                                 // also of the built-in tweak: whoever comes last replaces the other
-const SIDE = 23;                                        // the longer side of the GIF
+const SIDE = 23, LARGEST = 150;                         // the longer side of the picture: without a setting, and at most
 const MAX_BYTES = 30 * 1024 * 1024;
 
 let win, wrapper, bar, battery, anchor, hold = [];
@@ -96,8 +96,9 @@ function check() {                                      // the battery that was 
 }
 function place() {
   if (!image) return;
-  const scale = SIDE / Math.max(size[0], size[1]), w = size[0] * scale, h = size[1] * scale;
-  image.setFrame_([-w / 2 + Number(pref("offsetX")), h * (margin - 1) + Number(pref("offsetY")), w, h]);
+  const number = key => Number(pref(key)) || 0;         // the far sliders cross the screen, the others are for the last points
+  const scale = (number("size") || SIDE) / Math.max(size[0], size[1]), w = size[0] * scale, h = size[1] * scale;
+  image.setFrame_([-w / 2 + number("farX") + number("offsetX"), h * (margin - 1) + number("farY") + number("offsetY"), w, h]);
 }
 
 // ---- the GIF ----
@@ -156,7 +157,7 @@ function show(data, from) {
     const still = cls("UIImage").imageWithData_(data);
     px = still ? still.size() : [0, 0];
     if (!(px[0] > 0 && px[1] > 0)) { log("not a picture:", from.key); return true; }
-    const k = Math.min(1, 4 * SIDE / Math.max(px[0], px[1]));      // SpringBoard keeps a small copy, not all of a photo
+    const k = Math.min(1, 3 * LARGEST / Math.max(px[0], px[1]));      // SpringBoard keeps a small copy, not all of a photo
     view = cls("UIImageView").alloc().initWithImage_(k < 1 ? still.imageByPreparingThumbnailOfSize_([Math.max(1, px[0] * k), Math.max(1, px[1] * k)]) || still : still);
   }
   if (image) image.removeFromSuperview();

@@ -17,7 +17,9 @@ iPhone のステータスバーのバッテリーアイコンの上で GIF を�
 | Web address | 画像の URL を入力します (`https` のみ、30 MB まで) |
 | My file | 「Choose」から写真またはファイルの画像を選びます。GIF は動き、PNG・JPEG・HEIC などはそのまま表示します。ボタンではなく入力欄が出る jinsb では、「ファイル」アプリで jinsb のフォルダに画像を入れ、名前を入力します (空欄なら最初の GIF) |
 
-位置は `Move sideways` と `Move up or down` で調整できます。
+大きさは `Size` で 8〜150 pt に変えられます (標準は 23)。
+
+位置は `Move far sideways` と `Move far up or down` で大まかに (10 pt 刻み)、`Move sideways` と `Move up or down` で細かく (0.5 pt 刻み) 動かせます。2つの値は足し合わされます。
 
 ## 配布用フォルダの作り方
 
